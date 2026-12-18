@@ -140,6 +140,9 @@
   #dMynd { display: block; margin: 0 auto 10px; border-radius: 14px; max-width: 100%; box-shadow: 0 10px 30px rgba(0,0,0,.4); }
   #dMynd.story { max-height: 56dvh; } #dMynd.faersla { max-height: 52dvh; }
   .dbid { text-align: center; padding: 60px 0; color: var(--muted); }
+  .lokid { margin: 4px 0 18px; padding: 18px 16px; border-radius: 16px; text-align: center; background: rgba(242,181,68,.14); border: 1px solid rgba(242,181,68,.55); }
+  .lokid b { display: block; font-family: 'Oswald', sans-serif; font-size: 26px; color: var(--accent); margin-bottom: 4px; }
+  .lokid span { font-size: 16px; line-height: 1.5; }
   .sharelink { background: none; border: 0; color: var(--accent); font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; padding: 0; }
 </style>
 <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
@@ -151,6 +154,8 @@
     <a class="brand" href="index.html">HLJÓMEY <span>LEIKIR</span></a>
     <span class="me hidden" id="me"></span>
   </header>
+
+  <div class="lokid hidden" id="lokid" role="status"><b>Jólabingóinu er lokið</b><span>Takk fyrir að spila! Vinningshafar verða birtir kl. 16:30.</span></div>
 
   <!-- Skráning -->
   <section id="vJoin" class="hidden">
@@ -256,6 +261,6 @@
 <script src="config.js"></script>
 <script src="common.js?v=2026-10-23a"></script>
 <script src="deezer.js?v=2026-10-15a"></script>
-<script src="jolabingo.js?v=2026-11-20a"></script>
+<script src="jolabingo.js?v=2026-12-18a"></script>
 </body>
 </html>

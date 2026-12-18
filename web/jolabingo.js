@@ -11,9 +11,22 @@
     jb_ekki_opid_dagur: 'Þetta lag er ekki opið ennþá.',
     jb_buid: 'Þú ert búin(n) að svara þessu lagi.',
     jb_enginn_joker: 'Þú átt engan jóker.',
-    jb_reitur: 'Þessi reitur er þegar merktur.'
+    jb_reitur: 'Þessi reitur er þegar merktur.',
+    jb_lokad: 'Jólabingóinu er lokið. Vinningshafar verða birtir kl. 16:30.'
   };
   const KEY = 'jolabingo_me';
+  // Leiknum lokað kl. 16:00 18. des. (sama tími og í gagnagrunninum, _jb_lokad)
+  const LOKAR = Date.parse('2026-12-18T16:00:00Z');
+  const erLokid = () => Date.now() >= LOKAR;
+  let varLokid = erLokid();
+  function synaLokun() {
+    const l = erLokid();
+    $('lokid').classList.toggle('hidden', !l);
+    if (l) {
+      $('joinStatus').textContent = 'Jólabingóinu er lokið og ekki er hægt að skrá sig lengur.';
+      $('joinBtn').disabled = true;
+    }
+  }
 
   let me = store.get(KEY);
   let info = null;
@@ -69,6 +82,7 @@
         $('joinStatus').textContent = info.opened + ' ' + (info.opened === 1 ? 'lag er' : 'lög eru') + ' opin. Þú getur svarað þeim öllum.';
       }
     }
+    synaLokun();
   }
 
   $('joinBtn').onclick = async () => {
@@ -117,6 +131,7 @@
     teiknaSpjald();
     teiknaDagatal();
     teiknaStyrktar();
+    synaLokun();
   }
 
   // ---------- Styrktaraðilar ----------
@@ -162,7 +177,7 @@
     const opts = (d.options || []).map((o, i) => {
       let cls = 'opt' + i;
       if (d.answered) cls += i === d.right ? ' right' : ' dim';
-      return `<button class="${cls}" data-i="${i}" ${d.answered ? 'disabled' : ''}><i>${SHAPES[i]}</i>${esc(o)}</button>`;
+      return `<button class="${cls}" data-i="${i}" ${d.answered || erLokid() ? 'disabled' : ''}><i>${SHAPES[i]}</i>${esc(o)}</button>`;
     }).join('');
     let nidurstada = '';
     if (d.answered) {
@@ -173,7 +188,7 @@
       nidurstada = `<div class="result">${d.cover ? `<img src="${esc(d.cover)}" alt="">` : ''}<div><b>${esc(d.song || 'Lag dagsins')}</b><span>${esc(d.artist)}</span></div></div>
         <div class="verdict ${d.correct ? 'good' : 'bad'}">${tx}</div>`;
       const naesta = S.days.find(x => x.open && !x.answered);
-      if (naesta) nidurstada += `<button class="btn full" style="margin-top:14px;width:100%" id="naestaBtn">Næsta lag sem þú átt eftir (${naesta.day}. des.)</button>`;
+      if (naesta && !erLokid()) nidurstada += `<button class="btn full" style="margin-top:14px;width:100%" id="naestaBtn">Næsta lag sem þú átt eftir (${naesta.day}. des.)</button>`;
       else {
         const lokad = S.days.find(x => !x.open);
         if (lokad) nidurstada += `<div class="wait"><span class="muted">Næsta lag opnar eftir</span><b id="cd">${nidurtalning(lokad.opens)}</b></div>`;
@@ -226,7 +241,7 @@
   // ---------- Spjaldið og jókerar ----------
   function teiknaSpjald() {
     const jok = new Set((S.joker_cells || []).map(Number));
-    const velja = S.jokers > 0;
+    const velja = S.jokers > 0 && !erLokid();
     $('grid').innerHTML = S.card.map((n, i) => {
       const ok = S.ok[i];
       const langt = n.split(/\s+/).some(o => o.length > 9) || n.length > 22;
@@ -447,6 +462,10 @@
 
   // ---------- Klukka og endurhleðsla ----------
   setInterval(() => {
+    if (!varLokid && erLokid()) {   // klukkan varð 16:00 meðan síðan var opin
+      varLokid = true; $('sheet').classList.add('hidden');
+      if (S && !$('vGame').classList.contains('hidden')) teikna(); else synaLokun();
+    }
     const el = $('today'); const cd = $('cd');
     if (!cd || !el.dataset.opens) return;
     cd.textContent = nidurtalning(el.dataset.opens);
