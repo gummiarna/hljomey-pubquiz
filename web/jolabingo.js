@@ -25,7 +25,23 @@
     if (l) {
       $('joinStatus').textContent = 'Jólabingóinu er lokið og ekki er hægt að skrá sig lengur.';
       $('joinBtn').disabled = true;
+      saekjaVinningshafa();
     }
+  }
+  // Vinningshafar (nöfn og vinningar) koma úr gagnagrunninum frá kl. 16:30 (jb_vinningshafar)
+  const BIRTA = Date.parse('2026-12-18T16:30:00Z');
+  let vhSott = false, vhReynt = 0;
+  async function saekjaVinningshafa() {
+    if (vhSott || Date.now() < BIRTA || Date.now() - vhReynt < 15000) return;
+    vhReynt = Date.now();
+    try {
+      const l = await call('jb_vinningshafar', {});
+      if (!Array.isArray(l) || !l.length) return;
+      vhSott = true;
+      $('lokidTx').textContent = 'Takk fyrir að spila! Til hamingju, vinningshafar:';
+      $('vinningshafar').innerHTML = l.map(v => `<div><small>${esc(v.vinningur)}</small><strong>${esc(v.nafn)}</strong><em>${esc(v.lysing)}</em></div>`).join('');
+      $('vinningshafar').classList.remove('hidden');
+    } catch (e) { /* reynt aftur eftir smástund */ }
   }
 
   let me = store.get(KEY);
@@ -466,6 +482,7 @@
       varLokid = true; $('sheet').classList.add('hidden');
       if (S && !$('vGame').classList.contains('hidden')) teikna(); else synaLokun();
     }
+    if (varLokid) saekjaVinningshafa();
     const el = $('today'); const cd = $('cd');
     if (!cd || !el.dataset.opens) return;
     cd.textContent = nidurtalning(el.dataset.opens);
